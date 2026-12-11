@@ -20,33 +20,39 @@ SPDX-License-Identifier: GPL-2.0-only
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 // Components
 import { Alert } from "@/components/Widgets";
 import SecondaryNavBar from "@/components/SecondaryNavBar";
 
 // Services
+import { getUploadAgentRevisions } from "@/services/agents";
 import { getUploadSummary, getUploadLicense } from "@/services/upload";
 
 // Helpers
 import { handleError } from "@/shared/helper";
 
+// The v2 licenses endpoint rejects the entire request if any agent is unsupported.
+const licenseAgents = new Set([
+  "nomos",
+  "monk",
+  "ninka",
+  "reportImport",
+  "ojo",
+  "scancode",
+  "spasht",
+  "reso",
+  "scanoss",
+]);
+
 export default function LicenseBrowser() {
-  const [uploadId, setUploadId] = useState();
+  const uploadId = useSearchParams().get("uploadID");
   const [summaryData, setSummaryData] = useState();
   const [filesData, setFilesData] = useState();
+  const [licenseError, setLicenseError] = useState();
   const [showMessage, setShowMessage] = useState(false);
   const [message, setMessage] = useState();
-
-  const params = useParams();
-  const uploadID = params?.uploadID;
-
-  useEffect(() => {
-    if (uploadID) {
-      setUploadId(uploadID);
-    }
-  }, [uploadID]);
 
   useEffect(() => {
     if (!uploadId) return;
@@ -63,16 +69,34 @@ export default function LicenseBrowser() {
         handleError(error, setMessage);
         setShowMessage(true);
       });
+  }, [uploadId]);
 
-    getUploadLicense(uploadId, ["ojo,nomos,monk"])
+  useEffect(() => {
+    setFilesData([]);
+    setLicenseError(undefined);
+    if (!uploadId) return;
+
+    let active = true;
+
+    getUploadAgentRevisions(uploadId)
+      .then((revisions) => {
+        const agents = new Set();
+        for (const { name } of revisions) {
+          if (licenseAgents.has(name)) agents.add(name);
+        }
+        if (!active || agents.size === 0) return [];
+        return getUploadLicense(uploadId, [...agents]);
+      })
       .then((res) => {
-        setFilesData(res);
-        setShowMessage(false);
+        if (active) setFilesData(res);
       })
       .catch((error) => {
-        handleError(error, setMessage);
-        setShowMessage(true);
+        if (active) handleError(error, setLicenseError);
       });
+
+    return () => {
+      active = false;
+    };
   }, [uploadId]);
 
   return (
@@ -84,6 +108,13 @@ export default function LicenseBrowser() {
             type={message?.type}
             setShow={setShowMessage}
             message={message?.text}
+          />
+        )}
+        {licenseError && (
+          <Alert
+            type={licenseError.type}
+            setShow={() => setLicenseError(undefined)}
+            message={licenseError.text}
           />
         )}
 
@@ -107,7 +138,7 @@ export default function LicenseBrowser() {
                     const filteredConclusion = [...new Set(data.findings.conclusion)];
 
                     return (
-                      <tr key={data.id}>
+                      <tr key={data.filePath}>
                         <td className="border px-3 py-2">{data.filePath}</td>
                         <td className="border px-3 py-2">
                           {filteredScanner?.join(", ")}

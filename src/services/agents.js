@@ -21,7 +21,7 @@ import sendRequest from "@/api/sendRequest";
 import endpoints from "@/constants/endpoints";
 import { getToken } from "@/shared/authHelper";
 
-export const getMonkRevision = (uploadId) => {
+export const getUploadAgentRevisions = (uploadId) => {
   return sendRequest({
     url: endpoints.uploads.getAgentRevision(uploadId),
     method: "GET",
