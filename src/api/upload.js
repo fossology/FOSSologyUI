@@ -175,8 +175,8 @@ export const getUploadLicenseApi = ({ uploadId, agent }) => {
     headers: {
       Authorization: getToken(),
     },
-    params: {
-      agent,
+    queryParams: {
+      agent: Array.isArray(agent) ? agent.join(",") : agent,
     },
   });
 };
