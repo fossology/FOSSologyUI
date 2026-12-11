@@ -129,6 +129,27 @@ This will clean up running containers and networks.
     pnpm run dev
     ```
 
+
+#### Connect to a local FOSSology backend
+
+1. Start a local FOSSology backend and verify that
+   http://localhost:8081/repo opens in your browser.
+2. In the backend UI, go to **Admin → Customize**. Set **Allowed origins
+   for REST API** to http://localhost:3000 and save.
+3. In the frontend's `.env` file, set:
+
+   ```dotenv
+   NEXT_PUBLIC_SERVER_URL=localhost:8081/repo/api/v2
+   NEXT_PUBLIC_HTTPS=false
+   ```
+
+4. Start the frontend with `pnpm run dev`, or restart it if it is already
+   running. Open [http://localhost:3000](http://localhost:3000), sign in with
+   your local FOSSology account, and select **Browse** to verify the connection.
+
+If you use different ports, update the API URL and allowed frontend origin
+to match your setup.
+
 ### Deployment
 
 Build the app for production.
