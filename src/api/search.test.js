@@ -18,9 +18,23 @@ import endpoints from "constants/endpoints";
 import { getToken } from "shared/authHelper";
 import searchApi from "api/search";
 
-jest.mock("api/sendRequest");
+jest.mock("api/sendRequest", () => jest.fn());
 
 describe("search", () => {
+  test("omits the all-uploads sentinel and uses default pagination", () => {
+    searchApi({ searchType: "filename", uploadId: "all" });
+    expect(sendRequest).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        queryParams: expect.objectContaining({
+          searchType: "filename",
+          uploadId: null,
+          page: 1,
+          limit: 10,
+        }),
+      })
+    );
+  });
+
   test("searchApi", () => {
     const searchType = "searchType";
     const uploadId = 1;
@@ -53,8 +67,8 @@ describe("search", () => {
       expect.objectContaining({
         url,
         method: "GET",
-        headers: {
-          Authorization: getToken(),
+        headers: { Authorization: getToken() },
+        queryParams: {
           searchType,
           uploadId,
           filename,
