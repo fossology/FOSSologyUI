@@ -137,7 +137,7 @@ const AddLicensePage = () => {
                 <textarea
                   name="licenseText"
                   id="admin-add-license-text"
-                  className="form-control font-regular mt-2"
+                  className="form-control font-regular border border-neutral-800 rounded ml-2 mt-2"
                   value={formData.licenseText}
                   rows="3"
                   onChange={handleChange}
@@ -187,7 +187,7 @@ const AddLicensePage = () => {
                 <textarea
                   name="publicNotes"
                   id="admin-add-license-public-notes"
-                  className="form-control font-regular mt-2"
+                  className="form-control font-regular border border-neutral-800 rounded ml-2 mt-2"
                   value={formData.publicNotes}
                   rows="3"
                   onChange={handleChange}
