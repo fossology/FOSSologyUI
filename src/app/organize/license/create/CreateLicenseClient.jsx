@@ -127,7 +127,7 @@ const AddCandidateLicensePage = () => {
                 Reference Text
                 <textarea
                   name="text"
-                  className="form-control font-regular mt-2 license-textarea"
+                  className="form-control border border-neutral-800 rounded ml-2 font-regular mt-2 license-textarea"
                   value={createLicenseData.text}
                   id="organize-add-license-text"
                   rows="3"

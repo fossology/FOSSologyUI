@@ -147,7 +147,7 @@ if (type === "radio") {
             className={
               type === "file"
                 ? `ml-3 ${className}`
-                : `form-control ${fullWidth ? "w-full" : ""} ${className}`
+                : `form-control border border-neutral-800 rounded ${fullWidth ? "w-full" : ""} ${className}`
             }
             onChange={onChange}
             checked={checked}
