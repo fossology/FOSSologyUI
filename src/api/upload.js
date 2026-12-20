@@ -168,15 +168,18 @@ export const getUploadSummaryApi = ({ uploadId }) => {
 };
 
 // Getting a Upload License
-export const getUploadLicenseApi = ({ uploadId, agent }) => {
+export const getUploadLicenseApi = ({ uploadId, agent, page, limit, includePagination }) => {
   return sendRequest({
     url: endpoints.uploads.licenses(uploadId),
     method: "GET",
     headers: {
       Authorization: getToken(),
     },
-    params: {
-      agent,
+    includePagination,
+    queryParams: {
+      agent: Array.isArray(agent) ? agent.join(",") : agent,
+      page,
+      limit,
     },
   });
 };

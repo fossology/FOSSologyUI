@@ -21,6 +21,7 @@ SPDX-License-Identifier: GPL-2.0-only
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import Pagination from "@mui/material/Pagination";
 
 // Components
 import { Alert } from "@/components/Widgets";
@@ -36,6 +37,9 @@ export default function LicenseBrowser() {
   const [uploadId, setUploadId] = useState();
   const [summaryData, setSummaryData] = useState();
   const [filesData, setFilesData] = useState();
+  const [selection, setSelection] = useState({ uploadId, page: 1 });
+  const [totalPages, setTotalPages] = useState(1);
+  const page = selection.uploadId === uploadId ? selection.page : 1;
   const [showMessage, setShowMessage] = useState(false);
   const [message, setMessage] = useState();
 
@@ -64,16 +68,29 @@ export default function LicenseBrowser() {
         setShowMessage(true);
       });
 
-    getUploadLicense(uploadId, ["ojo,nomos,monk"])
-      .then((res) => {
-        setFilesData(res);
-        setShowMessage(false);
+  }, [uploadId]);
+
+  useEffect(() => {
+    if (!uploadId) return;
+    let active = true;
+    setFilesData(undefined);
+    setTotalPages(1);
+    getUploadLicense(uploadId, ["ojo", "nomos", "monk"], {
+      page, limit: 50, includePagination: true,
+    })
+      .then(({ data, totalPages: pages }) => {
+        if (!active) return;
+        setFilesData(data);
+        setTotalPages(pages);
       })
       .catch((error) => {
-        handleError(error, setMessage);
-        setShowMessage(true);
+        if (active) {
+          handleError(error, setMessage);
+          setShowMessage(true);
+        }
       });
-  }, [uploadId]);
+    return () => { active = false; };
+  }, [uploadId, page]);
 
   return (
     <>
@@ -123,6 +140,15 @@ export default function LicenseBrowser() {
                   })}
               </tbody>
             </table>
+            {totalPages > 1 && (
+              <Pagination
+                aria-label="License Browser pages"
+                count={totalPages}
+                page={page}
+                onChange={(_, nextPage) => setSelection({ uploadId, page: nextPage })}
+                className="my-4"
+              />
+            )}
           </div>
 
           <div className="xl:col-span-1">

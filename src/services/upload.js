@@ -56,6 +56,6 @@ export const getUploadSummary = (uploadId) => {
 };
 
 // Getting a Upload License
-export const getUploadLicense = (uploadId, agent) => {
-  return getUploadLicenseApi({ uploadId, agent }).then((res) => res);
+export const getUploadLicense = (uploadId, agent, pagination) => {
+  return getUploadLicenseApi({ uploadId, agent, ...pagination }).then((res) => res);
 };
