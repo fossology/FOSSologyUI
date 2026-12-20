@@ -18,6 +18,7 @@ SPDX-License-Identifier: GPL-2.0-only
 */
 
 import queryString from "query-string";
+import { getTotalPages } from "./pagination.mjs";
 import { logout } from "@/shared/authHelper";
 import messages from "@/constants/messages";
 
@@ -36,6 +37,7 @@ const sendRequest = ({
   addGroupName = true,
   retries = 0,
   isFile = false,
+  includePagination = false,
 }) => {
   
   // 1. Build headers safely
@@ -137,6 +139,9 @@ const sendRequest = ({
     });
   }
 
+    if (includePagination) {
+      return res.json().then((data) => ({ data, totalPages: getTotalPages(totalPages) }));
+    }
     return res.json();
     }
 
@@ -158,6 +163,7 @@ const sendRequest = ({
             addGroupName,
             retries: retries - 1,
             isFile,
+            includePagination,
           })
             .then(resolve)
             .catch(reject);
