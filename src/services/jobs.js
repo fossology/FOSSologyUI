@@ -1,7 +1,8 @@
 /*
  Copyright (C) 2021 Aman Dwivedi (aman.dwivedi5@gmail.com), Shruti Agarwal (mail2shruti.ag@gmail.com)
  Copyright (C) 2022 Krishna Mahato (krishhtrishh9304@gmail.com)
- SPDX-FileCopyrightText: 2025-2026 Tiyasa Kundu (tiyasakundu20@gmail.com)
+ SPDX-FileCopyrightText: 2025-2026 Tiyasa Kundu (tiyasakundu20@gmail.com),  Aastha5570 (aasthagupta5570@gmail.com)
+
 
 SPDX-License-Identifier: GPL-2.0-only
 
@@ -25,6 +26,7 @@ import {
   getAllJobApi,
   getAllAdminJobApi,
   importReportApi,
+  importFossologyDumpApi,
 } from "@/api/jobs";
 import { getReportIdFromUrl } from "@/shared/helper";
 import { getLocalStorage } from "@/shared/storageHelper";
@@ -134,6 +136,9 @@ export const downloadReport = (url) => {
 
 export const importReport = (uploadId, reportFormat, reqBody) =>
   importReportApi({ uploadId, reportFormat, reqBody });
+
+export const importFossologyDump = (uploadId, reqBody) =>
+  importFossologyDumpApi({ uploadId, reqBody });
 
 export default getJob;
 
