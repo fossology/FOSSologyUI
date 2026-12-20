@@ -131,6 +131,22 @@ export const importReportApi = ({ uploadId, reportFormat, reqBody }) => {
   });
 };
 
+export const importFossologyDumpApi = ({ uploadId, reqBody }) => {
+  return sendRequest({
+    url: endpoints.report.import(),
+    method: "POST",
+    headers: {
+      Authorization: getToken(),
+    },
+    queryParams: {
+      upload: uploadId,
+      reportFormat: "decisionimporter",
+    },
+    isMultipart: true,
+    body: reqBody,
+  });
+};
+
 export const oneShotCEUApi = ({ reqBody }) => {
   return sendRequest({
     url: endpoints.uploads.oneshotCEU(),
