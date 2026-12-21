@@ -34,7 +34,7 @@ export const getAllJobApi = ({ page = 1, limit = 10, status, sort, upload }) => 
     headers: {
       Authorization: getToken(),
     },
-    params: {
+    queryParams: {
       page,
       limit,
       status,
@@ -52,7 +52,7 @@ export const getAllAdminJobApi = ({ page = 1, limit = 10, status, sort }) => {
     headers: {
       Authorization: getToken(),
     },
-    params: {
+    queryParams: {
       page,
       limit,
       status,
