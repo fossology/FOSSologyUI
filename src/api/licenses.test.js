@@ -53,7 +53,7 @@ describe("licenses", () => {
     const risk = "risk";
     const licenseUrl = "licenseUrl";
     const mergeRequest = "mergeRequest";
-    const url = endpoints.admin.license.createCandidateLicense();
+    const url = endpoints.license.create();
 
     expect(
       createCandidateLicenseApi({
