@@ -23,38 +23,25 @@ import {
   moveUploadApi,
 } from "api/organizeUploads";
 
-jest.mock("api/sendRequest");
+jest.mock("api/sendRequest", () => jest.fn());
+jest.mock("shared/authHelper", () => ({ getToken: () => "test-token" }));
 
 describe("organizeUploads", () => {
-  test("getUploadsByFolderIdApi", () => {
-    const id = 1;
-    const groupName = "groupName";
-    const recursive = "recursive";
-    const url = endpoints.organize.uploads.get();
-    sendRequest.mockImplementation(() => true);
-
-    expect(getUploadsByFolderIdApi(id, groupName, recursive)).toBe(
-      sendRequest({})
-    );
+  test("getUploadsByFolderIdApi forwards folder and group filters", () => {
+    getUploadsByFolderIdApi({ folderId: 1, groupName: "groupName", recursive: true });
     expect(sendRequest).toHaveBeenCalledWith(
       expect.objectContaining({
-        url,
+        url: endpoints.uploads.getAll(),
         method: "GET",
-        headers: {
-          Authorization: getToken(),
-        },
-        groupName,
-        queryParams: {
-          recursive,
-          folderId: id,
-        },
+        headers: { Authorization: getToken() },
+        queryParams: { folderId: 1, groupName: "groupName", recursive: true },
       })
     );
   });
 
   test("deleteUploadsApi", () => {
     const id = 1;
-    const url = endpoints.organize.uploads.delete(id);
+    const url = endpoints.uploads.delete(id);
     sendRequest.mockImplementation(() => true);
 
     expect(deleteUploadsApi(id)).toBe(sendRequest({}));
@@ -69,48 +56,17 @@ describe("organizeUploads", () => {
     );
   });
 
-  test("moveUploadApi", () => {
-    const folderId = 1;
-    const id = 2;
-    const url = endpoints.organize.uploads.move(id);
-    sendRequest.mockImplementation(() => true);
-
-    expect(moveUploadApi(folderId, id)).toBe(sendRequest({}));
+  test.each([
+    [moveUploadApi, "PATCH", endpoints.uploads.moveOrCopy],
+    [copyUploadApi, "PUT", endpoints.uploads.moveOrCopy],
+  ])("forwards destination folder for %s", (operation, method, endpoint) => {
+    operation({ folderId: 1, uploadId: 2 });
     expect(sendRequest).toHaveBeenCalledWith(
       expect.objectContaining({
-        url,
-        method: "PATCH",
-        headers: {
-          Authorization: getToken(),
-          folderId,
-        },
-        queryParams: {
-          // Set the recursive false to reduce amount of data in response
-          recursive: false,
-        },
-      })
-    );
-  });
-
-  test("copyUploadApi", () => {
-    const folderId = 1;
-    const id = 2;
-    const url = endpoints.organize.uploads.copy(id);
-    sendRequest.mockImplementation(() => true);
-
-    expect(copyUploadApi(folderId, id)).toBe(sendRequest({}));
-    expect(sendRequest).toHaveBeenCalledWith(
-      expect.objectContaining({
-        url,
-        method: "PUT",
-        headers: {
-          Authorization: getToken(),
-          folderId,
-        },
-        queryParams: {
-          // Set the recursive false to reduce amount of data in response
-          recursive: false,
-        },
+        url: endpoint(2),
+        method,
+        headers: { Authorization: getToken() },
+        queryParams: { folderId: 1, recursive: false },
       })
     );
   });
