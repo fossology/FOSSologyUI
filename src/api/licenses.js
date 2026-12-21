@@ -56,7 +56,7 @@ export const createCandidateLicenseApi = ({
   mergeRequest,
 }) => {
   return sendRequest({
-    url: endpoints.admin.license.createCandidateLicense(),
+    url: endpoints.license.create(),
     method: "POST",
     headers: {
       Authorization: getToken(),
