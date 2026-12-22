@@ -45,7 +45,7 @@ const searchApi = ({
     headers: {
       Authorization: getToken(),
     },
-    params: {
+    queryParams: {
       searchType,
       uploadId: uploadId === "all" ? null : uploadId,
       filename,
