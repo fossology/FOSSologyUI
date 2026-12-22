@@ -22,12 +22,13 @@ jest.mock("api/sendRequest", () => jest.fn());
 
 describe("search", () => {
   test("omits the all-uploads sentinel and uses default pagination", () => {
-    searchApi({ searchType: "filename", uploadId: "all" });
+    searchApi({ searchType: "allfiles", uploadId: "all", license: "^MIT$" });
     expect(sendRequest).toHaveBeenLastCalledWith(
       expect.objectContaining({
         queryParams: expect.objectContaining({
-          searchType: "filename",
+          searchType: "allfiles",
           uploadId: null,
+          license: "^MIT$",
           page: 1,
           limit: 10,
         }),

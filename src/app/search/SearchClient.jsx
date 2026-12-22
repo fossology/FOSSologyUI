@@ -22,6 +22,7 @@
 import React, { useState, useEffect } from "react";
 import { getUploadsFolderId } from "@/services/organizeUploads";
 import search from "@/services/search";
+import { hasSearchFilter } from "./searchFilters.mjs";
 import { initialState, initialMessageSearch, entriesOptions } from "../../constants/constants";
 import { Alert } from "@/components/Widgets";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -56,13 +57,7 @@ const SearchClient = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setLoading(true);
-    const isEmpty =
-      !searchData.uploadId &&
-      !searchData.filename &&
-      !searchData.filesizemin &&
-      !searchData.filesizemax &&
-      !searchData.license &&
-      !searchData.copyright;
+    const isEmpty = !hasSearchFilter(searchData);
 
     if (isEmpty) {
       setMessage({
@@ -313,7 +308,7 @@ const SearchClient = () => {
         <div>
         <Button
           type="submit"
-          disabled={loading || !searchData.searchType || !searchData.uploadId?.trim() && !searchData.filename?.trim() && !searchData.filesizemin?.trim() && !searchData.filesizemax?.trim()}
+          disabled={loading || !searchData.searchType || !hasSearchFilter(searchData)}
           variant="default" size="default"
         >
           {loading ? "Searching..." : "Search"}
