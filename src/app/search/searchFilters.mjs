@@ -1,7 +1,6 @@
-// "all" and an unset upload both mean that no upload filter is sent.
-export function hasSearchFilter({ uploadId, filename, filesizemin, filesizemax, license, copyright }) {
-  const upload = String(uploadId ?? "").trim();
-  return (upload !== "" && upload !== "all") ||
-    [filename, filesizemin, filesizemax, license, copyright]
-      .some(value => String(value ?? "").trim() !== "");
+// The v2 controller requires a search criterion and treats "0" as empty.
+// An upload restricts the search scope but does not satisfy that requirement.
+export function hasSearchFilter({ filename, tag, filesizemin, filesizemax, license, copyright }) {
+  return [filename, tag, filesizemin, filesizemax, license, copyright]
+    .some(value => !["", "0"].includes(String(value ?? "").trim()));
 }

@@ -8,9 +8,15 @@ test("all uploads and blank filters do not enable search", () => {
   }
 });
 
+test("an upload or a zero size alone does not satisfy the API", () => {
+  assert.equal(hasSearchFilter({ uploadId: "42" }), false);
+  assert.equal(hasSearchFilter({ filesizemin: "0" }), false);
+  assert.equal(hasSearchFilter({ uploadId: "42", license: "^MIT$" }), true);
+});
+
 test("each supported filter enables search", () => {
   for (const filter of [
-    { uploadId: "42" }, { filename: "example" }, { filesizemin: "0" },
+    { filename: "example" }, { tag: "example" }, { filesizemin: "1" },
     { filesizemax: "100" }, { license: "^MIT$" }, { copyright: "Copyright" },
   ]) {
     assert.equal(hasSearchFilter(filter), true);
