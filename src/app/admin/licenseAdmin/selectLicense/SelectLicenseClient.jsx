@@ -40,10 +40,22 @@ import { getAllLicense } from "@/services/licenses";
 // Helper
 import { handleError } from "@/shared/helper";
 
+const getLicenseFamily = (shortName) => {
+  if (
+    shortName === "No_license_found" ||
+    shortName === "Unknown license"
+  ) {
+    return shortName;
+  }
+  return shortName.split(/[\s_\-\(\[\/]/)[0];
+};
+
 const SelectLicense = () => {
   const [licenses, setLicenses] = useState([]);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState("all");
   const [familyName, setFamilyName] = useState("");
+  const [results, setResults] = useState([]);
+  const [hasSearched, setHasSearched] = useState(false);
 
   const [loading, setLoading] = useState(true);
 
@@ -74,16 +86,7 @@ const SelectLicense = () => {
 
     licenses.forEach((license) => {
       if (!license.shortName) return;
-
-      if (
-        license.shortName === "No_license_found" ||
-        license.shortName === "Unknown license"
-      ) {
-        families.add(license.shortName);
-      } else {
-        const family = license.shortName.split(/[\s_\-\(\[\/]/)[0];
-        families.add(family);
-      }
+      families.add(getLicenseFamily(license.shortName));
     });
 
     return ["All", ...Array.from(families).sort()];
@@ -92,14 +95,14 @@ const SelectLicense = () => {
   const handleFind = (e) => {
     e.preventDefault();
 
-    console.log({
-      filter,
-      familyName,
+    const filtered = licenses.filter((license) => {
+      if (!license.shortName) return false;
+      if (familyName === "All") return true;
+      return getLicenseFamily(license.shortName) === familyName;
     });
 
-    // TODO:
-    // Navigate to license listing page
-    // or filter licenses after table implementation
+    setResults(filtered);
+    setHasSearched(true);
   };
 
   const alertType =
@@ -143,10 +146,19 @@ const SelectLicense = () => {
 
             <SelectContent>
               <SelectItem value="all">All</SelectItem>
-              <SelectItem value="done">Checked</SelectItem>
-              <SelectItem value="notdone">Not Checked</SelectItem>
+              <SelectItem value="done" disabled>
+                Checked (unavailable in API v2)
+              </SelectItem>
+              <SelectItem value="notdone" disabled>
+                Not Checked (unavailable in API v2)
+              </SelectItem>
             </SelectContent>
           </Select>
+
+          <p className="mt-1 text-xs text-gray-500">
+            Checked/Not Checked filtering is not available because API v2 does
+            not return a checked status on GET /license.
+          </p>
         </div>
 
         <div>
@@ -199,6 +211,66 @@ const SelectLicense = () => {
           </Button>
         </div>
       </form>
+
+      {hasSearched && (
+        <div className="mt-8">
+          <h2 className="text-lg font-semibold text-gray-900 mb-3">
+            Matching Licenses ({results.length})
+          </h2>
+
+          {results.length === 0 ? (
+            <p className="text-sm text-gray-500">
+              No licenses match the selected filters.
+            </p>
+          ) : (
+            <div className="overflow-x-auto rounded-md border border-gray-200">
+              <table className="min-w-full divide-y divide-gray-200 text-sm">
+                <thead className="bg-gray-50 text-left font-medium text-gray-700">
+                  <tr>
+                    <th className="px-4 py-2">Short Name</th>
+                    <th className="px-4 py-2">Full Name</th>
+                    <th className="px-4 py-2">Type</th>
+                    <th className="px-4 py-2">Risk</th>
+                    <th className="px-4 py-2">URL</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-200 bg-white">
+                  {results.map((license) => (
+                    <tr key={license.id ?? license.shortName}>
+                      <td className="px-4 py-2 font-medium text-gray-900 whitespace-nowrap">
+                        {license.shortName}
+                      </td>
+                      <td className="px-4 py-2 text-gray-700">
+                        {license.fullName || "-"}
+                      </td>
+                      <td className="px-4 py-2 text-gray-700 whitespace-nowrap">
+                        {license.isCandidate ? "Candidate" : "Main"}
+                      </td>
+                      <td className="px-4 py-2 text-gray-700 whitespace-nowrap">
+                        {license.risk ?? "-"}
+                      </td>
+                      <td className="px-4 py-2 text-gray-700">
+                        {license.url ? (
+                          <a
+                            href={license.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-600 hover:underline break-all"
+                          >
+                            {license.url}
+                          </a>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };
