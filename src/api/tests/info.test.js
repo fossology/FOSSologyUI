@@ -13,38 +13,35 @@
  51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */
 
-import sendRequest from "api/sendRequest";
-import getBrowseDataApi from "api/browse";
-import { getToken } from "shared/authHelper";
-import endpoints from "constants/endpoints";
+import sendRequest from "@/api/sendRequest";
+import endpoints from "@/constants/endpoints";
+import { getHealthApi, getInfoApi } from "@/api/info";
 
-jest.mock("api/sendRequest");
+jest.mock("@/api/sendRequest");
 
-describe("browse", () => {
-  test("getBrowseDataApi", () => {
-    const props = {
-      page: 1,
-      limit: 2,
-      folderId: 3,
-      recursive: true,
-    };
-    const url = endpoints.browse.get();
+describe("info", () => {
+  test("getInfoApi", () => {
+    const url = endpoints.info.apiInfo();
     sendRequest.mockImplementation(() => true);
 
-    expect(getBrowseDataApi(props)).toBe(sendRequest({}));
+    expect(getInfoApi()).toBe(sendRequest({}));
     expect(sendRequest).toHaveBeenCalledWith(
       expect.objectContaining({
         url,
         method: "GET",
-        headers: {
-          Authorization: getToken(),
-          page: props.page,
-          limit: props.limit,
-        },
-        queryParams: {
-          folderId: props.folderId,
-          recursive: props.recursive,
-        },
+      })
+    );
+  });
+
+  test("getHealthApi", () => {
+    const url = endpoints.info.health();
+    sendRequest.mockImplementation(() => true);
+
+    expect(getHealthApi()).toBe(sendRequest({}));
+    expect(sendRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url,
+        method: "GET",
       })
     );
   });

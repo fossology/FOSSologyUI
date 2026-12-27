@@ -13,16 +13,16 @@
  51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */
 
-import sendRequest from "api/sendRequest";
-import endpoints from "constants/endpoints";
-import { createGroupApi, getAllGroupsApi } from "api/groups";
-import { getToken } from "shared/authHelper";
+import sendRequest from "@/api/sendRequest";
+import endpoints from "@/constants/endpoints";
+import { createGroupApi, getAllGroupsApi } from "@/api/groups";
+import { getToken } from "@/shared/authHelper";
 
-jest.mock("api/sendRequest");
+jest.mock("@/api/sendRequest");
 
 describe("groups", () => {
   test("getAllGroupsApi", () => {
-    const url = endpoints.admin.groups.getAll();
+    const url = endpoints.groups.getAll();
     sendRequest.mockImplementation(() => true);
 
     expect(getAllGroupsApi()).toBe(sendRequest({}));
@@ -40,7 +40,7 @@ describe("groups", () => {
 
   test("createGroupApi", () => {
     const name = "name";
-    const url = endpoints.admin.groups.create();
+    const url = endpoints.groups.create();
     sendRequest.mockImplementation(() => true);
 
     expect(createGroupApi(name)).toBe(sendRequest({}));
@@ -50,9 +50,10 @@ describe("groups", () => {
         method: "POST",
         headers: {
           Authorization: getToken(),
+        },
+        queryParams: {
           name,
         },
-        addGroupName: false,
       })
     );
   });

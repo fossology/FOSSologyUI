@@ -16,11 +16,13 @@
  51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */
 
-import React from "react";
-import ReactDOM from "react-dom";
-import { randomString } from "shared/helper";
-import makeData from "shared/makeData";
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { randomString } from "@/shared/helper";
+import makeData from "@/shared/makeData";
 import Table from "../index";
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const columns = [
   {
@@ -44,6 +46,8 @@ const data = makeData(500, schema);
 
 it("renders without crashing", () => {
   const div = document.createElement("div");
-  ReactDOM.render(<Table columns={columns} data={data} />, div);
-  ReactDOM.unmountComponentAtNode(div);
+  const root = createRoot(div);
+  act(() => root.render(<Table columns={columns} data={data} />));
+  expect(div.querySelector("table")).not.toBeNull();
+  act(() => root.unmount());
 });
