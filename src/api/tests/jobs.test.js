@@ -13,22 +13,22 @@
  51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */
 
-import sendRequest from "api/sendRequest";
-import endpoints from "constants/endpoints";
+import sendRequest from "@/api/sendRequest";
+import endpoints from "@/constants/endpoints";
 import {
   downloadReportApi,
   getJobApi,
   scheduleAnalysisApi,
   scheduleReportApi,
-} from "api/jobs";
-import { getToken } from "shared/authHelper";
+} from "@/api/jobs";
+import { getToken } from "@/shared/authHelper";
 
-jest.mock("api/sendRequest");
+jest.mock("@/api/sendRequest");
 
 describe("jobs", () => {
   test("getJobApi", () => {
     const jobId = 1;
-    const url = endpoints.jobs.details(jobId);
+    const url = endpoints.jobs.getById(jobId);
     sendRequest.mockImplementation(() => true);
 
     expect(getJobApi({ jobId })).toBe(sendRequest({}));
@@ -70,10 +70,10 @@ describe("jobs", () => {
         reuseCopyright: "reuseCopyright",
       },
     };
-    const url = endpoints.jobs.scheduleAnalysis();
+    const url = endpoints.jobs.create();
     sendRequest.mockImplementation(() => true);
 
-    expect(scheduleAnalysisApi(folderId, uploadId, scanData)).toBe(
+    expect(scheduleAnalysisApi({ folderId, uploadId, body: scanData })).toBe(
       sendRequest({})
     );
     expect(sendRequest).toHaveBeenCalledWith(
@@ -82,36 +82,12 @@ describe("jobs", () => {
         method: "POST",
         headers: {
           Authorization: getToken(),
+        },
+        queryParams: {
           folderId,
           uploadId,
         },
-        body: {
-          analysis: {
-            bucket: scanData.analysis.bucket,
-            copyright_email_author: scanData.analysis.copyrightEmailAuthor,
-            ecc: scanData.analysis.ecc,
-            keyword: scanData.analysis.keyword,
-            mime: scanData.analysis.mime,
-            monk: scanData.analysis.monk,
-            nomos: scanData.analysis.nomos,
-            ojo: scanData.analysis.ojo,
-            package: scanData.analysis.package,
-          },
-          decider: {
-            nomos_monk: scanData.decider.nomosMonk,
-            bulk_reused: scanData.decider.bulkReused,
-            new_scanner: scanData.decider.newScanner,
-            ojo_decider: scanData.decider.ojoDecider,
-          },
-          reuse: {
-            reuse_upload: scanData.reuse.reuseUpload,
-            reuse_group: scanData.reuse.reuseGroup,
-            reuse_main: scanData.reuse.reuseMain,
-            reuse_enhanced: scanData.reuse.reuseEnhanced,
-            reuse_report: scanData.reuse.reuseReport,
-            reuse_copyright: scanData.reuse.reuseCopyright,
-          },
-        },
+        body: scanData,
       })
     );
   });
@@ -119,16 +95,18 @@ describe("jobs", () => {
   test("scheduleReportApi", () => {
     const uploadId = 1;
     const reportFormat = "reportFormat";
-    const url = endpoints.jobs.scheduleReport();
+    const url = endpoints.report.schedule();
     sendRequest.mockImplementation(() => true);
 
-    expect(scheduleReportApi(uploadId, reportFormat)).toBe(sendRequest({}));
+    expect(scheduleReportApi({ uploadId, reportFormat })).toBe(sendRequest({}));
     expect(sendRequest).toHaveBeenCalledWith(
       expect.objectContaining({
         url,
         method: "GET",
         headers: {
           Authorization: getToken(),
+        },
+        queryParams: {
           uploadId,
           reportFormat,
         },
@@ -138,7 +116,7 @@ describe("jobs", () => {
 
   test("downloadReportApi", () => {
     const reportId = 1;
-    const url = endpoints.jobs.downloadReport(reportId);
+    const url = endpoints.report.download(reportId);
     sendRequest.mockImplementation(() => true);
 
     expect(downloadReportApi(reportId)).toBe(sendRequest({}));

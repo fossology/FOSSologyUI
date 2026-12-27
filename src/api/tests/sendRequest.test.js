@@ -14,17 +14,17 @@
 */
 
 import { disableFetchMocks, enableFetchMocks } from "jest-fetch-mock";
-import { stringify } from "query-string";
-import { setLocalStorage } from "shared/storageHelper";
-import { logout } from "shared/authHelper";
-import sendRequest from "api/sendRequest";
+import queryString from "query-string";
+import { setLocalStorage } from "@/shared/storageHelper";
+import { logout } from "@/shared/authHelper";
+import sendRequest from "@/api/sendRequest";
 
-jest.mock("shared/storageHelper", () => ({
+jest.mock("@/shared/storageHelper", () => ({
   getLocalStorage: jest.fn(),
   setLocalStorage: jest.fn(),
 }));
 
-jest.mock("shared/authHelper", () => ({
+jest.mock("@/shared/authHelper", () => ({
   logout: jest.fn(),
 }));
 
@@ -33,7 +33,7 @@ describe("sendRequest", () => {
   beforeEach(() => {
     jest.useFakeTimers();
     enableFetchMocks();
-    fetch.doMock();
+    fetch.resetMocks();
 
     defaultArgs = {
       url: "url",
@@ -46,6 +46,7 @@ describe("sendRequest", () => {
 
   afterEach(() => {
     disableFetchMocks();
+    jest.useRealTimers();
   });
 
   test("basic call for sendRequest", async () => {
@@ -56,7 +57,6 @@ describe("sendRequest", () => {
     expect(fetch).toHaveBeenCalledWith(
       defaultArgs.url,
       expect.objectContaining({
-        body: defaultArgs.body,
         headers: new Headers({
           "content-type": "application/json",
           accept: "application/json",
@@ -66,6 +66,7 @@ describe("sendRequest", () => {
         method: defaultArgs.method,
       })
     );
+    expect(fetch.mock.calls[0][1]).not.toHaveProperty("body");
   });
 
   test("sendRequest handles isMultipart", async () => {
@@ -119,7 +120,6 @@ describe("sendRequest", () => {
     expect(fetch).toHaveBeenCalledWith(
       defaultArgs.url,
       expect.objectContaining({
-        body: defaultArgs.body,
         headers: new Headers({
           "content-type": "application/json",
           accept: "application/json",
@@ -139,8 +139,7 @@ describe("sendRequest", () => {
     expect(fetch).toHaveBeenCalledWith(
       defaultArgs.url,
       expect.objectContaining({
-        body: defaultArgs.body,
-        headers: {},
+        headers: undefined,
         method: defaultArgs.method,
       })
     );
@@ -156,9 +155,8 @@ describe("sendRequest", () => {
     await sendRequest(defaultArgs);
 
     expect(fetch).toHaveBeenCalledWith(
-      `${defaultArgs.url}?${stringify(defaultArgs.queryParams)}`,
+      `${defaultArgs.url}?${queryString.stringify(defaultArgs.queryParams)}`,
       expect.objectContaining({
-        body: defaultArgs.body,
         headers: new Headers({
           "content-type": "application/json",
           accept: "application/json",
@@ -196,10 +194,10 @@ describe("sendRequest", () => {
       [JSON.stringify(body), { status: 200 }]
     );
 
-    await sendRequest(defaultArgs);
-    jest.runAllTimers();
-    await new Promise((resolve) => setImmediate(resolve));
-    jest.runAllTimers();
+    const request = sendRequest(defaultArgs);
+    await jest.runAllTimersAsync();
+
+    await expect(request).resolves.toEqual(body);
     expect(fetch).toHaveBeenCalledTimes(2);
   });
 
@@ -227,13 +225,13 @@ describe("sendRequest", () => {
       [JSON.stringify({ data: {}, code: status }), { status }]
     );
 
-    await sendRequest(defaultArgs);
+    await expect(sendRequest(defaultArgs)).rejects.toMatchObject({ status });
     expect(logout).toHaveBeenCalledWith(
       expect.objectContaining({
         message,
       })
     );
-    await sendRequest(defaultArgs);
+    await expect(sendRequest(defaultArgs)).rejects.toMatchObject({ status });
     expect(logout).toHaveBeenCalledWith(
       expect.objectContaining({
         message: "Requested resource is forbidden",

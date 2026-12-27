@@ -13,7 +13,7 @@
  51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */
 
-import sendRequest from "api/sendRequest";
+import sendRequest from "@/api/sendRequest";
 import {
   createFolderApi,
   deleteFolderApi,
@@ -21,11 +21,11 @@ import {
   getAllFoldersApi,
   getSingleFolderApi,
   moveCopyFolderApi,
-} from "api/folders";
-import { getToken } from "shared/authHelper";
-import endpoints from "constants/endpoints";
+} from "@/api/folders";
+import { getToken } from "@/shared/authHelper";
+import endpoints from "@/constants/endpoints";
 
-jest.mock("api/sendRequest");
+jest.mock("@/api/sendRequest");
 
 describe("folders", () => {
   test("getAllFoldersApi", () => {
@@ -48,7 +48,7 @@ describe("folders", () => {
 
   test("getSingleFolderAPI", () => {
     const id = 1;
-    const url = endpoints.folders.getSingle(id);
+    const url = endpoints.folders.getById(id);
     sendRequest.mockImplementation(() => true);
 
     expect(getSingleFolderApi(id)).toBe(sendRequest({}));
@@ -65,7 +65,7 @@ describe("folders", () => {
 
   test("deleteFolderApi", () => {
     const id = 1;
-    const url = endpoints.folders.getSingle(id);
+    const url = endpoints.folders.deleteById(id);
     sendRequest.mockImplementation(() => true);
 
     expect(deleteFolderApi(id)).toBe(sendRequest({}));
@@ -96,6 +96,8 @@ describe("folders", () => {
         method: "POST",
         headers: {
           Authorization: getToken(),
+        },
+        queryParams: {
           parentFolder,
           folderName,
           folderDescription,
@@ -108,7 +110,7 @@ describe("folders", () => {
     const name = "name";
     const description = "description";
     const id = 1;
-    const url = endpoints.folders.edit(id);
+    const url = endpoints.folders.updateById(id);
     sendRequest.mockImplementation(() => true);
 
     expect(editFolderApi(name, description, id)).toBe(sendRequest({}));
@@ -118,6 +120,8 @@ describe("folders", () => {
         method: "PATCH",
         headers: {
           Authorization: getToken(),
+        },
+        queryParams: {
           name,
           description,
         },
@@ -129,7 +133,7 @@ describe("folders", () => {
     const parent = "parent";
     const id = 1;
     const action = "action";
-    const url = endpoints.folders.move(id);
+    const url = endpoints.folders.moveOrCopy(id);
     sendRequest.mockImplementation(() => true);
 
     expect(moveCopyFolderApi(parent, id, action)).toBe(sendRequest({}));
@@ -139,6 +143,8 @@ describe("folders", () => {
         method: "PUT",
         headers: {
           Authorization: getToken(),
+        },
+        queryParams: {
           parent,
           action,
         },

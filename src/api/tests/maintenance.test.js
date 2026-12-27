@@ -14,17 +14,17 @@
  51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */
 
-import sendRequest from "api/sendRequest";
-import endpoints from "constants/endpoints";
-import { getToken } from "shared/authHelper";
-import { createMaintenanceApi } from "api/maintenance";
+import sendRequest from "@/api/sendRequest";
+import endpoints from "@/constants/endpoints";
+import { getToken } from "@/shared/authHelper";
+import { createMaintenanceApi } from "@/api/maintenance";
 
-jest.mock("api/sendRequest");
+jest.mock("@/api/sendRequest");
 
 describe("maintenance", () => {
   test("createMaintenanceApi", () => {
     const data = { options: ["O", "L"] };
-    const url = endpoints.admin.maintenance.create();
+    const url = endpoints.maintenance.run();
 
     sendRequest.mockImplementation(() => true);
     expect(createMaintenanceApi(data)).toBe(sendRequest({}));

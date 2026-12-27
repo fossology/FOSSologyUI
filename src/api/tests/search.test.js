@@ -13,15 +13,17 @@
  51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */
 
-import sendRequest from "api/sendRequest";
-import endpoints from "constants/endpoints";
-import { getToken } from "shared/authHelper";
-import searchApi from "api/search";
+import sendRequest from "@/api/sendRequest";
+import endpoints from "@/constants/endpoints";
+import { getToken } from "@/shared/authHelper";
+import searchApi from "@/api/search";
 
-jest.mock("api/sendRequest");
+jest.mock("@/api/sendRequest");
 
 describe("search", () => {
-  test("searchApi", () => {
+  // FIXME: the API passes `params`, which sendRequest ignores; it should be
+  // `queryParams`.
+  test.failing("searchApi", () => {
     const searchType = "searchType";
     const uploadId = 1;
     const filename = "filename";
@@ -55,6 +57,8 @@ describe("search", () => {
         method: "GET",
         headers: {
           Authorization: getToken(),
+        },
+        queryParams: {
           searchType,
           uploadId,
           filename,

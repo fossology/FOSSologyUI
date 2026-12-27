@@ -13,35 +13,60 @@
  51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */
 
-import sendRequest from "api/sendRequest";
-import endpoints from "constants/endpoints";
-import { getHealthApi, getInfoApi } from "api/info";
+import sendRequest from "@/api/sendRequest";
+import endpoints from "@/constants/endpoints";
+import { getToken } from "@/shared/authHelper";
+import { deleteUserApi, getAllUsersApi, getUserSelfApi } from "@/api/users";
 
-jest.mock("api/sendRequest");
+jest.mock("@/api/sendRequest");
 
-describe("info", () => {
-  test("getInfoApi", () => {
-    const url = endpoints.admin.info.info();
+describe("users", () => {
+  test("getUserSelfApi", () => {
+    const url = endpoints.users.getSelf();
     sendRequest.mockImplementation(() => true);
 
-    expect(getInfoApi()).toBe(sendRequest({}));
+    expect(getUserSelfApi()).toBe(sendRequest({}));
     expect(sendRequest).toHaveBeenCalledWith(
       expect.objectContaining({
         url,
         method: "GET",
+        headers: {
+          Authorization: getToken(),
+        },
+        addGroupName: false,
       })
     );
   });
 
-  test("getHealthApi", () => {
-    const url = endpoints.admin.info.health();
+  test("getAllUsersApi", () => {
+    const url = endpoints.users.getAll();
     sendRequest.mockImplementation(() => true);
 
-    expect(getHealthApi()).toBe(sendRequest({}));
+    expect(getAllUsersApi()).toBe(sendRequest({}));
     expect(sendRequest).toHaveBeenCalledWith(
       expect.objectContaining({
         url,
         method: "GET",
+        headers: {
+          Authorization: getToken(),
+        },
+      })
+    );
+  });
+
+  test("deleteUserApi", () => {
+    const id = 1;
+    const url = endpoints.users.deleteByName(id);
+    sendRequest.mockImplementation(() => true);
+
+    expect(deleteUserApi(id)).toBe(sendRequest({}));
+    expect(sendRequest).toHaveBeenCalledWith(
+      expect.objectContaining({
+        url,
+        method: "DELETE",
+        headers: {
+          Authorization: getToken(),
+        },
       })
     );
   });

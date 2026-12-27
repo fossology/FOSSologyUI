@@ -13,33 +13,35 @@
  51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 */
 
-import sendRequest from "api/sendRequest";
-import fetchTokenApi from "api/auth";
-import { tokenExpiryDays, tokenScope } from "constants/auth";
-import * as helper from "shared/helper";
-import { getDate } from "shared/helper";
-import endpoints from "constants/endpoints";
+import sendRequest from "@/api/sendRequest";
+import fetchTokenApi from "@/api/auth";
+import { tokenExpiryDays, tokenScope } from "@/constants/auth";
+import { getDate, randomString } from "@/shared/helper";
+import endpoints from "@/constants/endpoints";
 
-jest.mock("api/sendRequest");
+jest.mock("@/api/sendRequest");
+jest.mock("@/shared/helper", () => ({
+  ...jest.requireActual("@/shared/helper"),
+  randomString: jest.fn(),
+}));
 
 describe("auth", () => {
   test("fetchTokenApi", () => {
     const username = "user";
     const password = "pass";
-    const randomString = "random";
+    const tokenName = "random";
     sendRequest.mockImplementation(() => true);
-    jest.spyOn(helper, "randomString");
-    helper.randomString.mockReturnValue(randomString);
+    randomString.mockReturnValue(tokenName);
 
     expect(fetchTokenApi(username, password)).toBe(sendRequest({}));
-    expect(sendRequest).toBeCalledWith(
+    expect(sendRequest).toHaveBeenCalledWith(
       expect.objectContaining({
         url: endpoints.auth.tokens(),
         method: "POST",
         body: {
           username,
           password,
-          tokenName: randomString,
+          tokenName,
           tokenScope: tokenScope,
           tokenExpire: getDate(tokenExpiryDays),
         },
