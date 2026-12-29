@@ -25,11 +25,15 @@ import {
 } from "@/api/organizeUploads";
 
 // Getting uploads with folder id
-export const getUploadsFolderId = ({
-  folderId,
-  groupName,
-  recursive = false,
-}) => {
+export const getUploadsFolderId = (params) => {
+  const {
+    folderId,
+    groupName,
+    recursive = false,
+  } = typeof params === "object" && params !== null
+    ? params
+    : { folderId: params };
+
   return getUploadsByFolderIdApi({
     folderId,
     groupName,
